@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "PearlGuide — Discover Sri Lanka",
+  "short_name": "PearlGuide",
+  "description": "Discover nearby attractions across Sri Lanka.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0965ed",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

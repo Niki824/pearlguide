@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0965ed">
+  <meta name="description" content="Explore Sri Lanka with PearlGuide. Discover nearby attractions ranked by distance and explore them on an interactive map.">
+  <title>PearlGuide — Discover Sri Lanka</title>
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" as="image" href="./assets/mirissa-headland.webp" imagesrcset="./assets/mirissa-headland-mobile.webp 960w, ./assets/mirissa-headland.webp 2048w" imagesizes="100vw">
+  <link rel="stylesheet" href="./vendor/leaflet.css">
+  <script src="./vendor/leaflet.js" defer></script>
+  <link rel="stylesheet" href="./style.css?v=trip1">
+  <script type="module" src="./app.js?v=trip1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#explore">Skip to recommendations</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#home" aria-label="PearlGuide home"><span class="brand-mark" data-icon="brand"></span><span>Pearl<span>Guide</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#home" aria-current="location">Discover</a>
+        <a href="#destinations">Destinations</a>
+        <a href="#explore">Nearby</a>
+        <a href="#planner">Trip planner</a>
+        <button type="button" class="saved-nav" data-open-saved><span data-icon="bookmark" aria-hidden="true"></span>Saved places</button>
+      </nav>
+      <a class="header-cta" id="nav-map" href="#map-panel" aria-label="Open map"><span data-icon="map"></span><span class="map-long-label">Open map</span><span class="map-short-label">Map</span></a>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-gallery" role="region" aria-label="Featured Sri Lankan destinations">
+        <img id="feature-image" src="./assets/mirissa-headland.webp"
+          srcset="./assets/mirissa-headland-mobile.webp 960w, ./assets/mirissa-headland.webp 2048w" sizes="100vw"
+          alt="" fetchpriority="high">
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <h1 id="hero-title">Travel smarter.<br>Discover more.</h1>
+            <p>From palm-lined beaches to mountain trails, find your next stop in Sri Lanka.</p>
+          </div>
+          <div class="feature-controls">
+            <button id="feature-photo" type="button" class="feature-photo" data-city="Mirissa" aria-label="Explore attractions near Mirissa">
+              <span aria-hidden="true" class="feature-pin" data-icon="pin"></span>
+              <span class="feature-caption" aria-live="polite"><small id="feature-region">Southern coast</small><strong id="feature-name">Coconut Tree Hill, Mirissa</strong></span>
+            </button>
+            <div class="gallery-controls">
+              <button type="button" id="photo-prev" aria-label="Previous destination photo"><span data-icon="previous"></span></button>
+              <button type="button" id="photo-next" aria-label="Next destination photo"><span data-icon="next"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap search-wrap">
+        <form id="location-form" class="search-form" autocomplete="off">
+          <div class="location-field">
+            <span class="input-icon" data-icon="pin"></span>
+            <div class="location-entry">
+              <label class="sr-only" for="location-input">Where are you starting?</label>
+              <input id="location-input" name="location" type="text" role="combobox" aria-controls="location-suggestions" aria-expanded="false" aria-autocomplete="list" placeholder="Where to?" aria-description="You can also enter latitude, longitude.">
+            </div>
+            <ul id="location-suggestions" role="listbox" hidden></ul>
+          </div>
+          <div class="location-actions">
+            <button id="use-location" type="button"><span data-icon="target"></span>Use my location</button>
+            <button id="start-map" type="button"><span data-icon="map"></span>Pick on map</button>
+          </div>
+          <button type="submit" class="button search-button"><span data-icon="search"></span>Search</button>
+          <p id="location-message" class="location-message" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section id="destinations" class="destinations" aria-labelledby="destination-title">
+        <h2 id="destination-title" class="sr-only">Explore by destination</h2>
+        <div class="destination-grid" id="featured"></div>
+      </section>
+
+      <section class="explore" id="explore" aria-labelledby="explore-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="explore-title" tabindex="-1">Nearby attractions</h2>
+            <p id="origin-caption">Attractions near <strong>Kandy</strong>, ranked by distance.</p>
+          </div>
+          <div class="radius-field">
+            <span data-icon="sliders"></span>
+            <label class="sr-only" for="radius">Distance radius</label>
+            <select id="radius">
+              <option value="10">Within 10 km</option>
+              <option value="25">Within 25 km</option>
+              <option value="50" selected>Within 50 km</option>
+              <option value="100">Within 100 km</option>
+              <option value="200">Within 200 km</option>
+              <option value="all">All distances</option>
+            </select>
+            <span class="select-chev" data-icon="chevron"></span>
+          </div>
+        </div>
+        <div class="filters" id="filters" aria-label="Attraction categories"></div>
+        <div class="view-switch" aria-label="Recommendation view">
+          <button type="button" id="list-view" aria-controls="result-column" aria-pressed="true"><span data-icon="list"></span>List</button>
+          <button type="button" id="map-view" aria-controls="map-panel" aria-pressed="false"><span data-icon="map"></span>Map</button>
+        </div>
+        <div class="results-layout" id="results-layout" data-view="list">
+          <div class="result-column" id="result-column">
+            <div class="results-meta">
+              <p id="results-status" aria-live="polite"></p>
+              <span title="Great-circle distance from the starting location"><span data-icon="sort"></span> Nearest first</span>
+            </div>
+            <div class="cards" id="results"></div>
+            <button type="button" class="button outline load-more" id="more" hidden>Show more attractions</button>
+          </div>
+          <section class="map-panel" id="map-panel" aria-labelledby="map-title">
+            <div class="map-heading">
+              <div><h3 id="map-title">Explore the map</h3><p id="map-meta">Attraction pins</p></div>
+              <button id="pick-on-map" class="button outline map-pick" type="button" aria-pressed="false"><span data-icon="pin"></span> <span>Set start on map</span></button>
+            </div>
+            <div class="map-wrap">
+              <div id="map" aria-label="Interactive map of Sri Lanka" tabindex="0" aria-describedby="map-instructions"></div>
+              <span id="map-pick-instruction" class="map-instruction" hidden>Tap a spot, or use the arrow keys and press Enter.</span>
+              <div class="map-controls" aria-label="Map controls">
+                <button type="button" id="zoom-in" aria-label="Zoom in" data-icon="plus"></button>
+                <button type="button" id="zoom-out" aria-label="Zoom out" data-icon="minus"></button>
+                <button type="button" id="fit-map" aria-label="Fit map to results" data-icon="fit"></button>
+              </div>
+            </div>
+            <div class="map-legend" id="map-instructions"><span><i class="legend-origin"></i> Starting point</span><span><i class="legend-attraction"></i> Attraction</span></div>
+          </section>
+        </div>
+        <p class="distance-note"><span data-icon="info"></span> Distances are measured in a straight line.</p>
+      </section>
+
+
+    </div>
+  </main>
+
+  <main id="planner" hidden>
+    <section class="trip-hero" aria-labelledby="trip-title">
+      <div class="wrap trip-intro">
+        <div>
+          <h1 id="trip-title" tabindex="-1">Plan your trip</h1>
+          <p>Build a day-by-day route through Sri Lanka.</p>
+          <button id="describe-trip" type="button"><span data-icon="spark"></span>Describe your trip</button>
+        </div>
+        <span class="trip-caption"><span data-icon="pin"></span>Nine Arch Bridge, Ella</span>
+      </div>
+    </section>
+    <div class="wrap trip-body">
+      <form id="trip-form">
+        <label><span data-icon="pin"></span><span>Starting point</span><select id="trip-start" aria-label="Starting point"></select><span data-icon="chevron"></span></label>
+        <label><span data-icon="calendar"></span><span>Duration</span><select id="trip-days" aria-label="Duration"></select><span data-icon="chevron"></span></label>
+        <label><span data-icon="compass"></span><span>Interests</span><select id="trip-theme" aria-label="Interests"></select><span data-icon="chevron"></span></label>
+        <label><span data-icon="clock"></span><span>Daily pace</span><select id="trip-pace" aria-label="Daily pace">
+          <option value="2">Relaxed · 2 stops</option><option value="3" selected>Balanced · 3 stops</option><option value="4">Active · 4 stops</option>
+        </select><span data-icon="chevron"></span></label>
+        <button type="submit" class="button"><span data-icon="route"></span>Build trip</button>
+      </form>
+      <p id="trip-feedback" role="status" hidden></p>
+      <section id="itinerary" aria-labelledby="itinerary-title">
+        <div class="trip-heading">
+          <div>
+            <h2 id="itinerary-title" tabindex="-1">Your itinerary</h2>
+            <p id="trip-summary" aria-live="polite"></p>
+          </div>
+          <div class="trip-actions">
+            <button type="button" id="trip-undo" class="text-button" hidden>Undo</button>
+            <button type="button" id="trip-export" class="button outline"><span data-icon="download"></span>Export</button>
+          </div>
+        </div>
+        <div class="trip-columns">
+          <div class="trip-list">
+            <div id="trip-tabs" role="group" aria-label="Itinerary days"></div>
+            <div id="trip-stops"></div>
+            <button class="button outline" id="add-stop" type="button"><span data-icon="plus"></span>Add a stop</button>
+          </div>
+          <section class="map-panel" id="trip-route" aria-labelledby="trip-map-title">
+            <div class="map-heading">
+              <div><h3 id="trip-map-title">Day 1 route</h3><p id="trip-map-info"></p></div>
+              <button type="button" id="trip-fit-map" class="button outline map-pick"><span data-icon="fit"></span>Fit route</button>
+            </div>
+            <div class="map-wrap">
+              <div id="trip-map" tabindex="0" aria-label="Day route map"></div>
+              <div class="map-controls" aria-label="Route map controls">
+                <button type="button" id="trip-zoom-in" aria-label="Zoom in" data-icon="plus"></button>
+                <button type="button" id="trip-zoom-out" aria-label="Zoom out" data-icon="minus"></button>
+              </div>
+            </div>
+            <div class="map-legend"><span><i class="legend-origin"></i>Day start</span><span><i class="legend-attraction"></i>Stop</span><span>Lines show straight-line distances.</span></div>
+          </section>
+        </div>
+        <div class="trip-status"><p class="distance-note" id="trip-local"></p><button type="button" id="empty-plan" class="text-button">Clear stops</button></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="trip-dialog" aria-labelledby="trip-dialog-title">
+    <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close" data-icon="close"></button></form>
+    <div class="dialog-body" id="trip-dialog-body"></div>
+  </dialog>
+
+  <nav class="mobile-dock" aria-label="Mobile navigation">
+    <a href="#home"><span data-icon="compass"></span>Discover</a>
+    <a href="#explore"><span data-icon="list"></span>Nearby</a>
+    <a href="#map-panel"><span data-icon="map"></span>Map</a>
+    <a href="#planner" aria-label="Trip planner"><span data-icon="route"></span>Planner</a>
+    <button type="button" data-open-saved><span data-icon="bookmark"></span>Saved</button>
+  </nav>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#home"><span class="brand-mark" data-icon="brand"></span><span>Pearl<span>Guide</span></span></a>
+      <a href="#planner" class="footer-link">Trip planner</a>
+      <a href="#home" id="to-top" class="footer-link">Back to top</a>
+      <button type="button" id="about-open" class="footer-link">About &amp; credits</button>
+    </div>
+  </footer>
+
+  <dialog id="saved-places" aria-labelledby="saved-title">
+    <form method="dialog"><button class="dialog-close" aria-label="Close saved places" data-icon="close"></button></form>
+    <div class="dialog-body">
+      <h2 id="saved-title">Saved places</h2>
+      <p id="saved-summary"></p>
+      <ul id="saved-list" class="saved-list"></ul>
+      <a class="button planner-link" id="saved-trip" href="#planner">Open trip planner</a>
+    </div>
+  </dialog>
+  <p role="status" class="sr-only" id="save-status"></p>
+  <dialog id="details" aria-labelledby="details-title">
+    <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close details" data-icon="close"></button></form>
+    <div id="details-content"></div>
+  </dialog>
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog"><button type="submit" class="dialog-close" aria-label="Close about" data-icon="close"></button></form>
+    <div class="dialog-body">
+      <h2 id="about-title">About PearlGuide</h2>
+      <p>PearlGuide uses the Tourism Recommendation Engine’s Sri Lanka catalog. It ranks places by Haversine distance from the city, attraction, or coordinates you choose.</p>
+      <p>Device location is optional. PearlGuide calculates distances in your browser without saving your coordinates. Trips that start from a city or attraction are kept in this browser. Plans based on a map pin or device location last for this visit. When the map moves, it requests tiles for the visible area from <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+      <details class="photo-credits">
+        <summary>Photo credits</summary>
+        <p>Destination photography from <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a>, sized for the screen.</p>
+        <ul>
+          <li><a href="https://unsplash.com/photos/a-body-of-water-with-trees-on-the-side-hgiby6qxvpc" target="_blank" rel="noopener">Coconut Tree Hill, Mirissa</a> by Siarhei Palishchuk</li>
+          <li><a href="https://unsplash.com/photos/blue-train-on-arch-bridge-near-green-field-during-daytime-BS8a67PahbM" target="_blank" rel="noopener">Nine Arch Bridge, Ella</a> by gemmmm</li>
+          <li><a href="https://unsplash.com/photos/palm-trees-line-the-shore-of-a-tropical-island-03VV1FMBkpo" target="_blank" rel="noopener">Mirissa Bay</a> by Austin Curtis</li>
+          <li><a href="https://unsplash.com/photos/a-large-rock-in-the-middle-of-a-forest-l2_8b6Se-q4" target="_blank" rel="noopener">Sigiriya Rock</a> by Awishka Koshala</li>
+          <li><a href="https://unsplash.com/photos/a-group-of-people-walking-around-temple-of-the-tooth-Xj28T1jQSlc" target="_blank" rel="noopener">Temple of the Tooth, Kandy</a> by Chathura Anuradha Subasinghe</li>
+        </ul>
+        <p>Photographs are resized and cropped for display.</p>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Nine_Arch_Bridge_in_Ella.jpg" target="_blank" rel="noopener">Nine Arch Bridge</a> by Dilshan255 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Breathtaking_view_of_mirissa.jpg" target="_blank" rel="noopener">Coconut Tree Hill, Mirissa</a> by Swanthika · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Kandy_Lake_and_the_Temple_of_the_Sacred_Tooth_Relic,_Kandy.jpg" target="_blank" rel="noopener">Kandy Lake</a> by Niranjan Ramamurthy · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Temple_of_the_tooth_in_Kandy.jpg" target="_blank" rel="noopener">Temple of the Tooth, Kandy</a> by Anna Rydin · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Udawattakele_Kandy.JPG" target="_blank" rel="noopener">Udawatta Kele Sanctuary</a> by Hasindu2008 · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Royal_Botanic_Gardens,_Peradeniya.jpg" target="_blank" rel="noopener">Royal Botanic Gardens</a> by Dudva · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Sigiriya,_taken_from_Pidurangala_Rock.jpg" target="_blank" rel="noopener">Sigiriya</a> by C.J.Hatton · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Galle_light_house.jpg" target="_blank" rel="noopener">Galle Lighthouse</a> by Christopher · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Wildlife_Preserve_Near_Kirinda,_Sri_Lanka.jpg" target="_blank" rel="noopener">Bundala National Park</a> by Colby Otero from Brooklyn, USA · <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:KANDY_TEA_MUSEUM_KANDY_TOWN_SRI_LANKA_JAN_2013_(8583226551).jpg" target="_blank" rel="noopener">Ceylon Tea Museum</a> by calflier001 · <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener">CC BY-SA 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Dambulla-buddhastupa.jpg" target="_blank" rel="noopener">Dambulla cave temple</a> by Lankapic · <a href="https://creativecommons.org/licenses/by/2.5" target="_blank" rel="noopener">CC BY 2.5</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Diyaluma_Falls_1.jpg" target="_blank" rel="noopener">Diyaluma Falls</a> by Travel Local · <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Gangaramaya_Temple.JPG" target="_blank" rel="noopener">Gangaramaya Temple</a> by AKS.9955 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Srilankamountainforest.jpg" target="_blank" rel="noopener">Horton Plains National Park</a> by Faslan at en.wikipedia · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:International_Buddhist_Museum_(Temple_of_the_Tooth_,_Kandy).jpg" target="_blank" rel="noopener">International Buddhist Museum</a> by Felix Krohn from Saarbrigge, Germany · <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener">CC BY-SA 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Jaffna_Fort_(1).jpg" target="_blank" rel="noopener">Jaffna Fort</a> by Rehman Abubakr · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Mirissa_Beach_Coconut_Tree_hills.jpg" target="_blank" rel="noopener">Mirissa coastline</a> by Rovin Shanila · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Pinnawala_01.jpg" target="_blank" rel="noopener">Pinnawala Elephant Orphanage</a> by Bernard Gagnon · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:SL_NuwaraEDistrict_asv2020-01_img08_Lower_Ramboda_Falls.jpg" target="_blank" rel="noopener">Ramboda Falls</a> by A.Savin, Wikipedia · <a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">FAL</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:SL_Ella_asv2020-01_img01_Ravana_Falls.jpg" target="_blank" rel="noopener">Ravana Ella</a> by A.Savin, Wikipedia · <a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">FAL</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Udawalawe_National_Park_(Udawalawa_Reservoir).jpg" target="_blank" rel="noopener">Udawalawe National Park</a> by AntanO · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+        </ul>
+        <p>Additional attraction photos from Wikimedia Commons. Each resized and cropped image retains its original license.</p>
+        <ul>
+          <li><a href="https://commons.wikimedia.org/wiki/File:SL_Anuradhapura_asv2020-01_img31_Abhayagiriya_Stupa.jpg" target="_blank" rel="noopener">Abhayagiri Dagaba</a> by A.Savin · <a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">FAL</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Ambewela_farm_(Cattle).jpg" target="_blank" rel="noopener">Ambewela Farms</a> by A-wiki-guest-user · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Mask_Museum,_Ambalangoda_0794.jpg" target="_blank" rel="noopener">Ariyapala Mask Museum</a> by Michael Gunther · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Beach_of_Arugam_Bay.jpg" target="_blank" rel="noopener">Arugam Bay</a> by Dennis Sylvester Hurd · <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" target="_blank" rel="noopener">CC0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Baker%27s_falls_Sri_Lanka_closeup.jpg" target="_blank" rel="noopener">Baker&#x27;s Falls</a> by CeylonChingu · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Sri_Lanka,_Bentota,_beach_(1).JPG" target="_blank" rel="noopener">Bentota Beach</a> by Vincent van Zeijst · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:SL_NuwaraEDistrict_asv2020-01_img06_Blue_Field_tea_factory.jpg" target="_blank" rel="noopener">Bluefield Tea Gardens</a> by A.Savin · <a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">FAL</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Frontyard_.jpg" target="_blank" rel="noopener">Brief Garden - Bevis Bawa</a> by Danofbrief · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:SL_Colombo_asv2020-01_img10_National_Museum.jpg" target="_blank" rel="noopener">Colombo National Museum</a> by A.Savin · <a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">FAL</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Display_in_Tsunami_Photo_Museum_-_Telwatta_-_Sri_Lanka_-_02_(14050511766).jpg" target="_blank" rel="noopener">Community Tsunami Museum</a> by Adam Jones from Kelowna, BC, Canada · <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener">CC BY-SA 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Thuparamaya_Stupa_and_Stone_Pillars.jpg" target="_blank" rel="noopener">Dagoba of Thuparama</a> by Exploreslk · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Tea_plantation_Haputale.jpg" target="_blank" rel="noopener">Dambatenne Tea Factory</a> by Adbar · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Mackwoods_Labookellie_tea_plantations_(2).jpg" target="_blank" rel="noopener">Damro Labookellie Tea Centre and Tea Garden</a> by Ji-Elle · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Glenloch_tea_factory_28.JPG" target="_blank" rel="noopener">Glenloch Tea Factory</a> by Cherubino · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Gregory_Lake_Nuwara_Eliya_02.jpg" target="_blank" rel="noopener">Gregory Lake</a> by Kalana Jayatilake · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Hakgala_Botanical_Garden.jpg" target="_blank" rel="noopener">Hakgala Botanic Gardens</a> by Own work of Buddhika Mawella · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Hike_through_a_tea_estate_to_Little_Adam%27s_Peak_Ella_(22741526044).jpg" target="_blank" rel="noopener">Tea fields near Little Adam’s Peak in Ella</a> by Ankur Panchbudhe from Pune, India · <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Ceylon_tea.jpg" target="_blank" rel="noopener">A Sri Lankan tea plantation</a> by Charles R. Benedict · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Hikkaduwa_beach_beauty.jpg" target="_blank" rel="noopener">Hikkaduwa Beach</a> by Dinusha Chathuranga · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Isurumuniya_Rock_Temple_(1).jpg" target="_blank" rel="noopener">Isurumuniya Temple</a> by PIERRE ANDRE LECLERCQ · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Sri_Maha_Bodhi,_Anuradhapura.jpg" target="_blank" rel="noopener">Jaya Sri Maha Bodhi</a> by Hirushini Dematagoda · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Jetavanaramaya_Stupa_profile.jpg" target="_blank" rel="noopener">Jethawanaramaya Stupa</a> by Wimukthi Bandara · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Jungle_Beach,_Unawatuna,_Sri_Lanka.jpg" target="_blank" rel="noopener">Jungle Beach</a> by Hirushini Dematagoda · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Kalametiya.jpg" target="_blank" rel="noopener">Kalametiya Eco Bird Watching</a> by Josep Renalias Lohen11 · <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Kaluthara_sea.jpg" target="_blank" rel="noopener">Kalutara Beach</a> by Sasith Lakshan wickramasinghe · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Elefantenfamilie_kaudulla_nationalpark_2017-10-17_(20).jpg" target="_blank" rel="noopener">Kaudulla National Park</a> by Z thomas · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Kelaniya_AS1.JPG" target="_blank" rel="noopener">Kelaniya Raja Maha Vihara</a> by AtulaSiriwardane at English Wikipedia · Public domain</li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Spiritual_16.jpg" target="_blank" rel="noopener">Koneswaram Temple</a> by Shamli071 · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Mauran_12.jpg" target="_blank" rel="noopener">Kumana National Park</a> by Nadarajah Mauran · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Lipton%27s_Seat_Tea_Estate.jpg" target="_blank" rel="noopener">Lipton’s Seat</a> by Manjultiwari · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Lover%E2%80%99s_leap.jpg" target="_blank" rel="noopener">Lover&#x27;s Leap Falls</a> by DaemonX · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Marble_beach.JPG" target="_blank" rel="noopener">Marble Beach</a> by AntanO · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Great_Author%27s_Place.jpg" target="_blank" rel="noopener">Martin Wickramasinghe Folk Museum Complex</a> by Kosala Migara · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Mihintale_Rock.jpg" target="_blank" rel="noopener">Mihintale</a> by Dennis Sylvester Hurd · <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" target="_blank" rel="noopener">CC0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Minneriya_elephants_1.jpg" target="_blank" rel="noopener">Minneriya National Park</a> by Javith Dulnita · <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" target="_blank" rel="noopener">CC0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Minneriya_national_park_safari.jpg" target="_blank" rel="noopener">A safari in Minneriya National Park</a> by Photnart · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Mount_Lavinia_Beach.jpg" target="_blank" rel="noopener">Mount Lavinia Beach</a> by Rilwan19760430 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Nallur_Kandasamy_front_entrance.jpg" target="_blank" rel="noopener">Nallur Kovil</a> by Gane Kumaraswamy · <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener">CC BY-SA 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Scarlet_macaws_at_dehiwala.jpg" target="_blank" rel="noopener">National Zoological Gardens of Sri Lanka</a> by Hafiz Issadeen, from Dharga town, Sri Lanka · <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener">CC BY-SA 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Negombo_Beach,_Sri_Lanka.jpg" target="_blank" rel="noopener">Negombo Beach</a> by S B from Sydney, Australia · <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Ranweli_0456.jpg" target="_blank" rel="noopener">Black pepper at Ranweli Spice Garden in Matale</a> by Michael Gunther · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:The_one_and_only_Nilaveli_beach.jpg" target="_blank" rel="noopener">Nilaveli Beach</a> by Sandani Shakya · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Pasikudah_Beach_evening_01.jpg" target="_blank" rel="noopener">Passikudah Beach</a> by Dr.S.Rajivraja · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:A_log.jpg" target="_blank" rel="noopener">Pedro Tea Factory</a> by Keshani Kaveesha · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Pigeon_Island_National_Park,_Trincomalee.jpg" target="_blank" rel="noopener">Pigeon Island National Park</a> by AntanO · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Vatadage_Polonnaruwa_1.jpg" target="_blank" rel="noopener">Polonnaruwa</a> by Philip Nalangan · <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Ritigala_path.jpg" target="_blank" rel="noopener">Ritigala Forest Monastery</a> by Jan deno · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Ruwanwelisaya_front_view.jpg" target="_blank" rel="noopener">Ruwanwelisaya</a> by AKS.9955 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Samadhi_buddha_statue-Anuradhapura.jpg" target="_blank" rel="noopener">Samadhi Statue</a> by Bandara00007 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Beautiful_Sea_Turtle.jpg" target="_blank" rel="noopener">Sea Turtle Farm Galle Mahamodara</a> by Thisuni · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Sigiriya_lion_gate_04.JPG" target="_blank" rel="noopener">The Lion Gate at Sigiriya Rock</a> by Cherubino · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:2023_sinharaja.jpg" target="_blank" rel="noopener">Sinharaja Forest Reserve</a> by සඔපින · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:St.ClairsFalls-Srilanka.JPG" target="_blank" rel="noopener">St Clair&#x27;s Falls</a> by Chamal N at English Wikipedia · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Tissa_Wewa,_Anuradhapura_089.jpg" target="_blank" rel="noopener">Tissa Wewa</a> by Michael Gunther · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Twin_ponds_(Kuttam_Pokuna).jpg" target="_blank" rel="noopener">Twin Baths (Kuttam Pokuna)</a> by Kondephy · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:Victoria_Park,_by_Sandunruki.jpg" target="_blank" rel="noopener">Victoria Park of Nuwara Eliya</a> by Sandunruki at English Wikipedia · <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener">CC BY 3.0</a></li>
+          <li><a href="https://commons.wikimedia.org/wiki/File:WilpattuNationalPark_-_February_2018_-_Blue-tailed_bee-eater_(1).jpg" target="_blank" rel="noopener">Wilpattu National Park</a> by Rehman Abubakr · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+        </ul>
+      </details>
+    </div>
+  </dialog>
+</body>
+</html>
